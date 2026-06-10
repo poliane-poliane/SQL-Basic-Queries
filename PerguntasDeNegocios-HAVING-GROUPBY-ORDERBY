@@ -1,0 +1,37 @@
+SELECT * FROM modulo
+
+--Objetivo: listar em ordem descrecente ids, idades e limite_credito de pessoas do sexo M
+SELECT id, idade, limite_credito FROM modulo WHERE sexo = 'M' ORDER BY idade DESC;
+
+--Objetivo: retornar a média de idade por sexo
+SELECT sexo, ROUND(AVG(idade), 2) AS "media_idade_por_sexo" FROM modulo GROUP BY sexo;
+
+--Objetivo: Qual é a média de limite de crédito por escolaridade e sexo?
+SELECT sexo, escolaridade, AVG(limite_credito) AS "media_limite_credito_por_sexo_e_escolaridade" FROM modulo GROUP BY sexo, escolaridade;
+
+--Objetivo: Quais clientes têm o maior valor de transação, mas o menor limite de crédito?
+SELECT id, valor_transacoes_12m, limite_credito FROM modulo ORDER BY valor_transacoes_12m DESC, limite_credito ASC;
+
+--Objetivo: Qual a distribuição (contagem) de clientes por tipo de cartão e qual a média de idade em cada grupo? (ordenei pela coluna 2)
+SELECT tipo_cartao, COUNT(*) AS "distribuicao_clientes", AVG(idade) AS "media_idade" FROM modulo GROUP BY tipo_cartao ORDER BY distribuicao_clientes DESC;
+
+--Objetivo: Existe correlação entre o número de dependentes e o valor total de transações nos últimos 12 meses?
+SELECT dependentes, ROUND(AVG(valor_transacoes_12m), 2) AS "valor_medio_transacoes" FROM modulo GROUP BY dependentes ORDER BY dependentes DESC;
+
+--Objetivo: Qual é o valor médio por transação para cada cliente?
+--SELECT id, ROUND(valor_transacoes_12m/NULLIF(qtd_transacoes_12m, 0), 2) AS "valor_medio_por_transacao" FROM modulo;
+
+--Objetivo: Selecionar o Top 1 cliente com o maior limite_credito que possue mestrado.
+SELECT id, limite_credito FROM modulo WHERE escolaridade = 'mestrado' ORDER BY limite_credito DESC LIMIT 1;
+
+--Objetivo: Quantos clientes existem em cada faixa de escolaridade?
+SELECT COUNT(id) AS "qtd_clientes", escolaridade FROM modulo GROUP BY escolaridade ORDER BY 1 DESC;
+
+--Objetivo: Escrever uma query que retorne a escolaridade e a média do limite_credito filtrando apenas os grupos que atendam as condições após o agrupamento: média de limite de crédito maior que 5.000 e o grupo precisa ter mais de 1 cliente.
+SELECT escolaridade, ROUND(AVG(limite_credito), 2) as "media_lim_credito" FROM modulo GROUP BY 1 HAVING COUNT(id) > 1 AND AVG(limite_credito) > 5000;
+
+-- Um pouco de conceito:
+-- WHERE filtra as LINHAS antes de agrupar os dados
+-- HAVING filtra os GRUPOS depois que os dados já foram agregados (somados, contados, calculados).
+-- Quando usar WHERE: para filtrar registros individuais ANTES de qualquer cálculo (ex.: WHERE sexo = 'F');
+-- Quando usar HAVING: para filtrar resultados DEPOIS de usar SUM, AVG, COUNT (ex.: HAVING(COUNT(id)) > 1).
